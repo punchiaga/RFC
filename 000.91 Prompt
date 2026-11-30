@@ -1,0 +1,81 @@
+. Smoke testing is finished, so remove it from the execution plan. We go straight through the full production training flow.
+Revised execution order
+Environment cleanup
+Consolidate %pip install, restart and imports.
+Validate package versions.
+Immutable configuration
+Tables, batch/process ID, seed, sampling %, HPO settings, MLflow experiment.
+No configuration reassignment later.
+Load Train / Validation / Test / Manifest
+Dataset integrity validation
+Unique policies.
+Zero split overlap.
+Manifest reconciliation.
+Required columns/types/classes.
+Feature contract
+Preserve established feature logic.
+Validate selected 175 features and preprocessing mapping.
+Training population
+100% positives.
+Configured negative sampling.
+Log population counts and sampling evidence.
+Spark → Pandas preparation
+Remove duplicate functions.
+One controlled collection path.
+Validate counts and memory/runtime behaviour.
+Start main MLflow run
+This represents the complete RFC training execution.
+Nested runs used only where they naturally make sense.
+Baseline
+Train once.
+Evaluate on Validation.
+Clearly show: 
+Raw XGBoost probability.
+Stage 1 prior correction.
+Stage 2 not applied yet.
+Log metrics, runtime and gain feature importance.
+HPO
+Optuna trials as nested MLflow runs.
+Validation PR-AUC selection.
+Log params, metrics, best iteration and runtime.
+Select and freeze final model
+Selected parameters.
+n_estimators.
+Preprocessor.
+175-feature contract.
+Final model explainability
+XGBoost total-gain feature importance.
+SHAP.
+MLflow artifacts/plots/data.
+We design the exact SHAP implementation when we reach here.
+Calibration
+Explicitly document the probability flow: 
+Raw XGBoost
+Stage 1: prior-probability correction
+Stage 2 candidate A: Platt
+Stage 2 candidate B: Isotonic
+Compare Platt vs Isotonic on Validation.
+Select based on recorded evidence, not hard-coded choice.
+Freeze complete prediction pipeline
+Features → preprocessing → XGBoost → Stage 1 → selected Stage 2.
+Final untouched Test evaluation
+Raw.
+Stage 1.
+Final Stage 2 calibrated probability.
+No tuning after seeing Test results.
+MLflow final logging
+Metrics.
+Feature importance.
+SHAP.
+Calibration evidence.
+Dataset lineage.
+Sampling/runtime evidence.
+HPO lineage.
+Final configuration.
+Package final PyFunc model
+Signature + input example + complete prediction pipeline.
+Reload/equivalence validation
+MLflow model prediction vs manual pipeline prediction.
+Final run summary
+Baseline → HPO winner → explainability → calibration choice → Test performance → final model URI.
+So our immediate job is Step 1: clean the environment/setup section. We don't touch modelling logic while doing it.
